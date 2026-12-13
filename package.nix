@@ -79,6 +79,14 @@ stdenv.mkDerivation (finalAttrs: {
     pythonEnv
   ];
 
+  patches = [
+    # Upstream de142646, minus its CHANGELOG hunk. 0.4.0 renamed the `default`
+    # Meson profile to `release` but still checks for `default`, so the Rust code
+    # is built in debug mode, which also honours the dev-only
+    # CREDSD_TRUSTED_CALLERS/CREDSD_TRUSTED_APP_IDS overrides. Drop on > 0.4.0.
+    ./patches/credentialsd/release-profile.patch
+  ];
+
   postPatch = ''
     patchShebangs credentialsd-ui/data/resources/icons/copy-icons.py
 

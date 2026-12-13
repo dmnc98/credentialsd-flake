@@ -1,0 +1,52 @@
+From de142646dbbf51283cee0ff10267b0189c02a2d4 Mon Sep 17 00:00:00 2001
+From: K Panuragh <kpanuragh@gmail.com>
+Date: Sat, 14 Nov 2026 12:51:42 +0530
+Subject: [PATCH] build: Use Cargo's release profile for release builds
+
+4f2a648 renamed the `default` profile to `release` in meson.options,
+but the Cargo builds still checked for `default`, so every build ran
+`cargo build` without `--release`. Release packages then shipped debug
+binaries, with the development-only CREDSD_TRUSTED_CALLERS and
+CREDSD_TRUSTED_APP_IDS overrides enabled.
+---
+ credentialsd-common/src/meson.build | 2 +-
+ credentialsd-ui/src/meson.build     | 2 +-
+ credentialsd/src/meson.build        | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/credentialsd-common/src/meson.build b/credentialsd-common/src/meson.build
+index 2f5bc691..91c7734a 100644
+--- a/credentialsd-common/src/meson.build
++++ b/credentialsd-common/src/meson.build
+@@ -1,7 +1,7 @@
+ # Currently, we're not building this with meson and just letting cargo path dependencies for the other projects build this lib.
+ # Not efficient, since the UI and daemon projects will build it separately, but leaving it this way for now.
+ 
+-if get_option('profile') == 'default'
++if get_option('profile') == 'release'
+   cargo_options += ['--release']
+   rust_profile = 'release'
+   message('Building in release mode')
+diff --git a/credentialsd-ui/src/meson.build b/credentialsd-ui/src/meson.build
+index ac7d984f..fde85632 100644
+--- a/credentialsd-ui/src/meson.build
++++ b/credentialsd-ui/src/meson.build
+@@ -30,7 +30,7 @@ run_command(
+   check: true,
+ )
+ 
+-if get_option('profile') == 'default'
++if get_option('profile') == 'release'
+   cargo_options += ['--release']
+   rust_profile = 'release'
+   message('Building in release mode')
+diff --git a/credentialsd/src/meson.build b/credentialsd/src/meson.build
+index bf1242b9..b4dae12e 100644
+--- a/credentialsd/src/meson.build
++++ b/credentialsd/src/meson.build
+@@ -1,4 +1,4 @@
+-if get_option('profile') == 'default'
++if get_option('profile') == 'release'
+   cargo_options += ['--release']
+   rust_profile = 'release'
+   message('Building in release mode')
